@@ -1,78 +1,62 @@
-import React, { useEffect } from "react";
-import { View, Text, Button, StyleSheet, Alert } from "react-native";
-import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "./redux/rootReducer";
-import { addToCart, removeFromCart } from './redux/action'; // Adjust path
-import { ProductType } from "./redux/types";
+import React from 'react';
+import { View, Text, Button, StyleSheet, Image } from 'react-native';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from './redux/rootReducer';
+import { addToCart, removeFromCart } from './redux/action';
+import { ProductType } from './redux/types';
 
-export interface ProductProps {
-  item: ProductType;
-}
-
-export default function Product({ item }: ProductProps) {
+export default function Product({ item }: { item: ProductType }) {
   const dispatch = useDispatch();
   const cartItems = useSelector((state: RootState) => state.cart ?? []);
-  const [isAdded, setIsAdded] = React.useState(false);
-
-  const handleAddToCart = () => {
-    Alert.alert("Added to Cart", `Added ${item.name} to cart`);
-    dispatch(addToCart(item));
-  };
-
-  const handleRemoveFromCart = () => {
-    Alert.alert("Removed from Cart", `Removed ${item.name} from cart`);
-    dispatch(removeFromCart(item.id));
-  };
-
-  useEffect(() => {
-    const result = cartItems.filter((prod: ProductType) => prod.id === item.id);
-    setIsAdded(result.length > 0);
-  }, [cartItems, item.id]);
+  const isAdded = !!cartItems.find(prod => prod.id === item.id);
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{item.name}</Text>
-      <Text style={styles.subtitle}>Color: {item.color}</Text>
-      <Text style={styles.price}>${item.price.toFixed(2)}</Text>
-      {isAdded ? (
-        <Button title="Remove from Cart" onPress={handleRemoveFromCart} color="#d32f2f" />
-      ) : (
-        <Button title="Add to Cart" onPress={handleAddToCart} color="#388e3c" />
-      )}
+      <Image source={item.image} style={styles.image} resizeMode="contain" />
+      <View style={{ flex: 1, marginLeft: 12 }}>
+        <Text style={styles.title}>{item.name}</Text>
+        <Text style={styles.subtitle}>Color: {item.color}</Text>
+        <Text style={styles.price}>${item.price.toFixed(2)}</Text>
+        {isAdded ? (
+          <Button
+            title="Remove from Cart"
+            onPress={() => dispatch(removeFromCart(item.id))}
+            color="#d32f2f"
+          />
+        ) : (
+          <Button
+            title="Add to Cart"
+            onPress={() => dispatch(addToCart(item))}
+            color="#388e3c"
+          />
+        )}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    padding: 20,
+    flexDirection: 'row',
+    padding: 18,
     marginVertical: 10,
     marginHorizontal: 20,
     backgroundColor: '#fff',
-    borderRadius: 12,
+    borderRadius: 14,
     shadowColor: '#333',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.3,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
     shadowRadius: 6,
-    elevation: 6,
-    alignItems: "flex-start",
+    elevation: 8,
+    alignItems: 'center',
   },
-  title: {
-    fontSize: 22,
-    fontWeight: "700",
-    marginBottom: 6,
-    color: '#222',
-  },
-  subtitle: {
-    fontSize: 16,
-    fontWeight: '500',
-    marginBottom: 4,
-    color: '#555',
-  },
+  image: { width: 100, height: 90, borderRadius: 10, marginRight: 10 },
+  title: { fontSize: 20, fontWeight: '700', marginBottom: 6, color: '#222' },
+  subtitle: { fontSize: 14, fontWeight: '500', marginBottom: 3, color: '#555' },
   price: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: 'bold',
-    marginBottom: 12,
-    color: '#000',
+    marginBottom: 10,
+    color: '#0d0d0d',
   },
 });
